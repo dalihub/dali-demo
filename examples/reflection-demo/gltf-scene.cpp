@@ -100,7 +100,7 @@ JsonResult<picojson::value> JsonFindValue(const picojson::object& object, const 
 
   if(iter == object.end())
   {
-    return {false};
+    return {false, picojson::value()};
   }
 
   return {true, iter->second};
