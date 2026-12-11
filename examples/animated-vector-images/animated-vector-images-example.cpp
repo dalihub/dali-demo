@@ -27,6 +27,7 @@
 #include <dali/devel-api/adaptor-framework/application.h>
 #include <dali/devel-api/adaptor-framework/vector-animation-renderer.h>
 #include <dali/integration-api/string-utils.h>
+#include <dali/public-api/math/math-utils.h>
 #include <string>
 #include "shared/view.h"
 using Dali::Integration::GetStdString;
@@ -76,7 +77,6 @@ unsigned int GetControlIndex(Control control)
 } // namespace
 
 // This example shows the usage of AnimatedVectorImageVisual.
-// It doesn't work on Ubuntu because the visual uses the external library to render frames.
 class AnimatedVectorImageViewController : public ConnectionTracker
 {
 public:
@@ -222,7 +222,14 @@ private:
 
   Property::Value TransformRotationCallback(int32_t id, VectorAnimationRenderer::VectorProperty property, uint32_t frameNumber)
   {
-    return frameNumber * 20.0f;
+    // Let the check mark in done.json grow before rotating, and finish at the color change.
+    constexpr uint32_t ROTATION_START_FRAME = 42u;
+    constexpr uint32_t ROTATION_END_FRAME   = 60u;
+    constexpr uint32_t ROTATION_FRAME_SPAN  = ROTATION_END_FRAME - ROTATION_START_FRAME;
+
+    const uint32_t rotationFrame = Clamp(frameNumber, ROTATION_START_FRAME, ROTATION_END_FRAME);
+    const float    progress      = static_cast<float>(rotationFrame - ROTATION_START_FRAME) / ROTATION_FRAME_SPAN;
+    return 360.0f * progress;
   }
 
   bool OnPlayButtonClicked(Button button)
