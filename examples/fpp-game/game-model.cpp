@@ -16,6 +16,7 @@
  */
 
 #include "game-model.h"
+#include <dali/public-api/common/type-traits.h>
 #include "game-utils.h"
 
 using namespace GameUtils;
@@ -36,13 +37,13 @@ GameModel::GameModel(const char* filename)
     return;
   }
 
-  mHeader = *(reinterpret_cast<ModelHeader*>(bytes.data()));
+  mHeader = *Dali::AssumeAlignedCast<ModelHeader*>(bytes.data());
 
   // expect big-endian
   if(MODV_TAG != mHeader.tag)
   {
     // jump to little-endian variant
-    mHeader = *(reinterpret_cast<ModelHeader*>(bytes.data() + bytes.size() / 2));
+    mHeader = *Dali::AssumeAlignedCast<ModelHeader*>(bytes.data() + bytes.size() / 2);
   }
 
   mVertexBuffer = Dali::VertexBuffer::New(Dali::Property::Map().Add("aPosition", Dali::Property::VECTOR3).Add("aNormal", Dali::Property::VECTOR3).Add("aTexCoord", Dali::Property::VECTOR2));

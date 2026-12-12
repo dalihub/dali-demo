@@ -20,6 +20,7 @@
 
 // EXTERNAL INCLUDES
 #include <dali/devel-api/adaptor-framework/file-stream.h>
+#include <dali/public-api/common/type-traits.h>
 #include <algorithm>
 
 namespace
@@ -557,7 +558,7 @@ std::vector<uint16_t> glTF::GetMeshIndexBuffer(const glTF_Mesh* mesh) const
     std::vector<uint16_t> retval{};
     retval.resize(accessor.count);
     const auto& bufferView = mBufferViews[accessor.bufferView];
-    const auto* srcPtr     = reinterpret_cast<const uint16_t*>(reinterpret_cast<const char*>(mBuffer.data()) + bufferView.byteOffset);
+    const auto* srcPtr     = Dali::AssumeAlignedCast<const uint16_t*>(mBuffer.data() + bufferView.byteOffset);
     std::copy(srcPtr, srcPtr + accessor.count, retval.data());
     return retval;
   }
