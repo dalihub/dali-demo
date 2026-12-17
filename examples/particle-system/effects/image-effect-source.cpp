@@ -19,7 +19,6 @@
 #include <dali/devel-api/rendering/texture-devel.h>
 #include <dali/integration-api/string-utils.h>
 #include <dali/public-api/adaptor-framework/image-loading.h>
-#include <dali/public-api/common/type-traits.h>
 #include <random>
 
 namespace DALI_NAMESPACE::ParticleEffect
@@ -30,7 +29,7 @@ Vector4 GetColorAt(uint32_t x, uint32_t y, PixelBuffer& buffer)
 {
   if(buffer.GetPixelFormat() == Pixel::Format::RGBA8888)
   {
-    const auto ptr   = Dali::AssumeAlignedCast<uint32_t*>(buffer.GetBuffer());
+    const auto ptr   = reinterpret_cast<uint32_t*>(buffer.GetBuffer());
     auto       value = *(ptr + x + (y * buffer.GetHeight()));
     auto       rgba  = reinterpret_cast<uint8_t*>(&value);
     return Vector4(float(rgba[0]) / 255.0f, float(rgba[1]) / 255.0f, float(rgba[2]) / 255.0f, 1.0f);
